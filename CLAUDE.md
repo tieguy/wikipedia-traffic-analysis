@@ -35,7 +35,7 @@ uv sync --extra dev --extra analysis
 
 ## Career Cliff Pageview Analysis (`analysis/career-cliff/`)
 
-Single-language English pageview decline for ~4,000 Wikipedia career articles, 2016-01 → 2026-03. Reads career list from a CSV/seed file checked into the subproject; writes to its own `analysis/career-cliff/history.db` (gitignored). The subproject's `output/` directory is mostly gitignored except for the publishable `blog_post.md` and `charts/*.png` artifacts. Tests live in `tests/test_historical_*.py` (name retained from when the subproject was called `historical-decline`).
+Single-language English pageview decline for ~4,000 Wikipedia career articles, 2016-01 → 2026-03. Reads career list from `analysis/career-cliff/careers_seed.csv` (4,114 rows of `wikidata_id, wikipedia_url`, exported from the parent repo's `careers.db` at split time on 2026-05-12 — this is now the canonical input); writes to its own `analysis/career-cliff/history.db` (gitignored). The subproject's `output/` directory is mostly gitignored except for the publishable `blog_post.md` and `charts/*.png` artifacts. Tests live in `tests/test_historical_*.py` (name retained from when the subproject was called `historical-decline`).
 
 Pipeline (run in order):
 

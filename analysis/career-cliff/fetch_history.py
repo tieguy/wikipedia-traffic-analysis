@@ -1,8 +1,13 @@
 """Historical pageview fetcher (synchronous).
 
-Fetches 2016–2025 monthly pageviews for every career in careers.db from the
-Wikimedia Pageviews REST API, aggregates into annual totals, and persists to
-history.db.
+Fetches 2016–2025 monthly pageviews for every career listed in
+`careers_seed.csv` from the Wikimedia Pageviews REST API, aggregates into
+annual totals, and persists to history.db.
+
+The seed CSV (wikidata_id, wikipedia_url) was exported from the parent
+wikipedia-career-images repo's careers.db at split time (2026-05-12) and
+is now the canonical input — this subproject no longer depends on the
+parent repo.
 
 Sequential by design: concurrent fetching hit Wikimedia rate limits hard and
 produced a storm of false-positive `missing` rows. A single-threaded fetcher
@@ -17,6 +22,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import csv
 import random
 import sys
 import time
@@ -25,11 +31,11 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).parent))
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 import history_db
 import pageviews_api
-from db import get_database
+
+SEED_CSV = Path(__file__).parent / "careers_seed.csv"
 
 START_YEAR = 2016
 END_YEAR = 2026
@@ -205,15 +211,15 @@ def resume(
         fetch_all(subset, db_path=db_path, delay=delay)
 
 
-def _load_careers_from_careers_db(limit: int | None = None) -> list[dict]:
-    """Read wikidata_id + wikipedia_url from careers.db."""
-    db = get_database()
-    all_rows = db.get_all_careers()
-    careers = [
-        {"wikidata_id": r["wikidata_id"], "wikipedia_url": r["wikipedia_url"]}
-        for r in all_rows
-        if r.get("wikidata_id") and r.get("wikipedia_url")
-    ]
+def _load_careers_from_seed_csv(limit: int | None = None) -> list[dict]:
+    """Read wikidata_id + wikipedia_url from careers_seed.csv."""
+    with SEED_CSV.open(newline="") as f:
+        reader = csv.DictReader(f)
+        careers = [
+            {"wikidata_id": row["wikidata_id"], "wikipedia_url": row["wikipedia_url"]}
+            for row in reader
+            if row.get("wikidata_id") and row.get("wikipedia_url")
+        ]
     if limit is not None:
         careers = careers[:limit]
     return careers
@@ -240,8 +246,8 @@ def main() -> int:
 
     history_db.init_schema()
 
-    careers = _load_careers_from_careers_db(limit=args.limit)
-    log(f"Loaded {len(careers)} careers from careers.db")
+    careers = _load_careers_from_seed_csv(limit=args.limit)
+    log(f"Loaded {len(careers)} careers from {SEED_CSV.name}")
 
     if args.cmd == "fetch":
         fetch_all(careers, delay=args.delay)
