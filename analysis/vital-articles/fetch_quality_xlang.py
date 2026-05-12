@@ -31,13 +31,11 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent.parent / "career-cliff"))
 
 import vital_db  # noqa: E402
+import pageviews_api  # noqa: E402  -- from career-cliff/
 
-USER_AGENT = (
-    "WikipediaCareerImages-VitalArticles/1.0 "
-    "(User:LuisVilla; https://en.wikipedia.org/wiki/User:LuisVilla/ImageDiversityTool)"
-)
 REVID_BATCH = 50
 DEFAULT_DELAY = 0.1
 PROGRESS_EVERY = 200
@@ -237,7 +235,7 @@ def run_language(language: str, delay: float, refetch: bool, limit: int | None) 
         return
 
     session = requests.Session()
-    session.headers.update({"User-Agent": USER_AGENT})
+    session.headers.update({"User-Agent": pageviews_api.get_user_agent()})
     try:
         log(f"[{language}] Stage 1: resolving {len(targets):,} titles → revids")
         title_to_qid = {title: qid for (qid, title) in targets}

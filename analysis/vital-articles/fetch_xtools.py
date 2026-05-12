@@ -30,13 +30,11 @@ from urllib.parse import quote
 import requests
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent.parent / "career-cliff"))
 
 import vital_db  # noqa: E402
+import pageviews_api  # noqa: E402  -- from career-cliff/
 
-USER_AGENT = (
-    "WikipediaCareerImages-VitalArticles/1.0 "
-    "(User:LuisVilla; https://en.wikipedia.org/wiki/User:LuisVilla/ImageDiversityTool)"
-)
 XTOOLS_BASE = "https://xtools.wmcloud.org/api/page/articleinfo"
 DEFAULT_DELAY = 0.5
 PROGRESS_EVERY = 100
@@ -157,7 +155,7 @@ def run(language: str, delay: float, refetch: bool, limit: int | None) -> None:
 
     log(f"[{language}] fetching XTools articleinfo for {len(targets):,} articles")
     session = requests.Session()
-    session.headers.update({"User-Agent": USER_AGENT})
+    session.headers.update({"User-Agent": pageviews_api.get_user_agent()})
     try:
         total = len(targets)
         ok_n = missing_n = err_n = 0

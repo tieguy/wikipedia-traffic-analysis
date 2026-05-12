@@ -170,7 +170,7 @@ def _fetch_one(
 
 def _make_session() -> requests.Session:
     session = requests.Session()
-    session.headers.update({"User-Agent": pageviews_api.USER_AGENT})
+    session.headers.update({"User-Agent": pageviews_api.get_user_agent()})
     return session
 
 

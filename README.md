@@ -25,7 +25,15 @@ uv run pytest tests/
 
 `requests` is the only runtime dependency. The `analysis` extra adds `matplotlib` (charts) and `statsmodels` (LOESS smoothing). The `dev` extra adds pytest.
 
-Wikimedia API requests must send a [User-Agent header](https://meta.wikimedia.org/wiki/User-Agent_policy). The fetchers send a hardcoded one — edit it in `analysis/career-cliff/pageviews_api.py` before re-running.
+### User-Agent (required to run any fetcher)
+
+Wikimedia's [User-Agent policy](https://meta.wikimedia.org/wiki/User-Agent_policy) requires a contactable identifier on every API request. Set it as an env var before running the fetchers — they will fail fast if it's unset rather than send anonymous (or someone else's) traffic to WMF:
+
+```bash
+export WIKIPEDIA_USER_AGENT="wikipedia-traffic-analysis/0.1 (User:YourWikiHandle; mailto:you@example.com)"
+```
+
+A working UA must include a way to contact you (en.wiki user page, GitHub URL, or email). The reports/charts/regressions don't need this — only the fetchers that hit Wikimedia APIs.
 
 ## Career Cliff pipeline (English, ~4k career articles)
 

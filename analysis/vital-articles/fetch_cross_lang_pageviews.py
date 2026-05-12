@@ -30,10 +30,6 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "career-cliff"))
 import pageviews_api  # noqa: E402  -- we use extract_monthly_views only
 import vital_db  # noqa: E402
 
-USER_AGENT = (
-    "WikipediaCareerImages-VitalArticles/1.0 "
-    "(User:LuisVilla; https://en.wikipedia.org/wiki/User:LuisVilla/ImageDiversityTool)"
-)
 START_YEAR = 2016
 END_YEAR = 2026
 END_MONTH = 3
@@ -185,7 +181,7 @@ def fetch_language(
 
     log(f"[{language}] fetching {len(targets):,} (qid, title) pairs")
     session = requests.Session()
-    session.headers.update({"User-Agent": USER_AGENT})
+    session.headers.update({"User-Agent": pageviews_api.get_user_agent()})
     try:
         total = len(targets)
         for i, (qid, title) in enumerate(targets, 1):

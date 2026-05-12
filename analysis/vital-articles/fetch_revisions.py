@@ -24,13 +24,11 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent.parent / "career-cliff"))
 
 import vital_db  # noqa: E402
+import pageviews_api  # noqa: E402  -- from career-cliff/
 
-USER_AGENT = (
-    "WikipediaCareerImages-VitalArticles/1.0 "
-    "(User:LuisVilla; https://en.wikipedia.org/wiki/User:LuisVilla/ImageDiversityTool)"
-)
 RVLIMIT = 50
 DEFAULT_DELAY = 0.1
 PROGRESS_EVERY = 100
@@ -180,7 +178,7 @@ def fetch_language(language: str, delay: float, refetch: bool, limit: int | None
 
     log(f"[{language}] fetching up to {RVLIMIT} revisions for {len(targets):,} articles")
     session = requests.Session()
-    session.headers.update({"User-Agent": USER_AGENT})
+    session.headers.update({"User-Agent": pageviews_api.get_user_agent()})
     ok_n = missing_n = error_n = 0
     started = time.time()
     try:

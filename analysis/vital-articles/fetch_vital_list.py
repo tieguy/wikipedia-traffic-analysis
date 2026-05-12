@@ -26,13 +26,10 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent.parent / "career-cliff"))
 
 import vital_db  # noqa: E402
-
-USER_AGENT = (
-    "WikipediaCareerImages-VitalArticles/1.0 "
-    "(User:LuisVilla; https://en.wikipedia.org/wiki/User:LuisVilla/ImageDiversityTool)"
-)
+import pageviews_api  # noqa: E402  -- from career-cliff/
 
 RAW_URL_TEMPLATE = (
     "https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/data/{letter}.json?action=raw"
@@ -166,7 +163,7 @@ def fetch_all(
     delay: float = DEFAULT_DELAY,
 ) -> None:
     session = requests.Session()
-    session.headers.update({"User-Agent": USER_AGENT})
+    session.headers.update({"User-Agent": pageviews_api.get_user_agent()})
     try:
         for i, letter in enumerate(letters):
             fetch_one_letter(session, letter, db_path)

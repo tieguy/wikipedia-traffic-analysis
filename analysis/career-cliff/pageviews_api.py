@@ -3,9 +3,15 @@
 Stateless functions. Network calls live in fetch_history.py; this module only
 handles URL construction and response parsing so it can be unit-tested without
 mocks.
+
+Also exposes get_user_agent() — the single source of truth for the User-Agent
+header that every fetcher in this repo (both subprojects) sends to Wikimedia
+APIs. Reads from the WIKIPEDIA_USER_AGENT environment variable and refuses to
+proceed if unset, so a fork's traffic never gets attributed to someone else.
 """
 from __future__ import annotations
 
+import os
 from collections import defaultdict
 from urllib.parse import quote
 
@@ -13,10 +19,30 @@ BASE_URL = (
     "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/"
     "en.wikipedia/all-access/user"
 )
-USER_AGENT = (
-    "WikipediaCareerImages-Historical/1.0 "
-    "(User:LuisVilla; https://en.wikipedia.org/wiki/User:LuisVilla/ImageDiversityTool)"
-)
+
+
+def get_user_agent() -> str:
+    """Return the User-Agent for Wikimedia API requests.
+
+    Reads WIKIPEDIA_USER_AGENT from the environment. Raises RuntimeError if
+    unset: Wikimedia's User-Agent policy
+    (https://meta.wikimedia.org/wiki/User-Agent_policy) requires a contactable
+    identifier on every request, and we refuse to silently send one under
+    someone else's identity or under an anonymous placeholder.
+    """
+    ua = os.environ.get("WIKIPEDIA_USER_AGENT")
+    if not ua:
+        raise RuntimeError(
+            "WIKIPEDIA_USER_AGENT environment variable is not set. "
+            "Wikimedia's User-Agent policy requires a contactable identifier "
+            "on every API request "
+            "(see https://meta.wikimedia.org/wiki/User-Agent_policy). "
+            "Set it before running, e.g.:\n"
+            '  export WIKIPEDIA_USER_AGENT='
+            '"wikipedia-traffic-analysis/0.1 (User:YourWikiHandle; '
+            'mailto:you@example.com)"'
+        )
+    return ua
 
 
 def build_url(

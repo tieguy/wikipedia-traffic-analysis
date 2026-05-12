@@ -23,13 +23,11 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent.parent / "career-cliff"))
 
 import vital_db  # noqa: E402
+import pageviews_api  # noqa: E402  -- from career-cliff/
 
-USER_AGENT = (
-    "WikipediaCareerImages-VitalArticles/1.0 "
-    "(User:LuisVilla; https://en.wikipedia.org/wiki/User:LuisVilla/ImageDiversityTool)"
-)
 TITLE_BATCH = 50
 DEFAULT_DELAY = 0.2
 PROGRESS_EVERY_BATCHES = 25
@@ -169,7 +167,7 @@ def fetch_language(language: str, delay: float, refetch: bool) -> None:
     titles = list(title_to_qid.keys())
 
     session = requests.Session()
-    session.headers.update({"User-Agent": USER_AGENT})
+    session.headers.update({"User-Agent": pageviews_api.get_user_agent()})
     ok_n = missing_n = 0
     try:
         total_batches = (len(titles) + TITLE_BATCH - 1) // TITLE_BATCH

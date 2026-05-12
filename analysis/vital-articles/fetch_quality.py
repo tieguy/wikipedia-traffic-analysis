@@ -29,13 +29,11 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent.parent / "career-cliff"))
 
 import vital_db  # noqa: E402
+import pageviews_api  # noqa: E402  -- from career-cliff/
 
-USER_AGENT = (
-    "WikipediaCareerImages-VitalArticles/1.0 "
-    "(User:LuisVilla; https://en.wikipedia.org/wiki/User:LuisVilla/ImageDiversityTool)"
-)
 MW_API = "https://en.wikipedia.org/w/api.php"
 LIFTWING_URL = (
     "https://api.wikimedia.org/service/lw/inference/v1/"
@@ -231,7 +229,7 @@ def run(delay: float, refetch: bool, limit: int | None) -> None:
         return
 
     session = requests.Session()
-    session.headers.update({"User-Agent": USER_AGENT})
+    session.headers.update({"User-Agent": pageviews_api.get_user_agent()})
     try:
         log(f"Stage 1: resolving {len(titles):,} titles → current rev_ids")
         revid_map = _fetch_revids(titles, session)

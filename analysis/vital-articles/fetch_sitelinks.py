@@ -25,14 +25,12 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent.parent / "career-cliff"))
 
 import vital_db  # noqa: E402
+import pageviews_api  # noqa: E402  -- from career-cliff/
 
 SPARQL_ENDPOINT = "https://query.wikidata.org/sparql"
-USER_AGENT = (
-    "WikipediaCareerImages-VitalArticles/1.0 "
-    "(User:LuisVilla; https://en.wikipedia.org/wiki/User:LuisVilla/ImageDiversityTool)"
-)
 DEFAULT_BATCH_SIZE = 100
 DEFAULT_DELAY = 0.5
 REQUEST_TIMEOUT = 180
@@ -93,7 +91,7 @@ def _fetch_batch(
                 SPARQL_ENDPOINT,
                 data={"query": query},
                 headers={
-                    "User-Agent": USER_AGENT,
+                    "User-Agent": pageviews_api.get_user_agent(),
                     "Accept": "application/sparql-results+json",
                 },
                 timeout=REQUEST_TIMEOUT,
@@ -131,7 +129,7 @@ def fetch_all(batch_size: int, delay: float, refetch: bool) -> None:
         f"(batch_size={batch_size})")
 
     session = requests.Session()
-    session.headers.update({"User-Agent": USER_AGENT})
+    session.headers.update({"User-Agent": pageviews_api.get_user_agent()})
     try:
         row_total = 0
         for i in range(0, len(qids), batch_size):

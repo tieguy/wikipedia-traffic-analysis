@@ -31,11 +31,6 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "career-cliff"))
 import pageviews_api  # noqa: E402 -- from career-cliff/
 import vital_db  # noqa: E402
 
-USER_AGENT = (
-    "WikipediaCareerImages-VitalArticles/1.0 "
-    "(User:LuisVilla; https://en.wikipedia.org/wiki/User:LuisVilla/ImageDiversityTool)"
-)
-
 START_YEAR = 2016
 END_YEAR = 2026
 END_MONTH = 3  # through Q1 2026, mirrors career-cliff
@@ -135,7 +130,7 @@ def _fetch_one(
 
 def _make_session() -> requests.Session:
     session = requests.Session()
-    session.headers.update({"User-Agent": USER_AGENT})
+    session.headers.update({"User-Agent": pageviews_api.get_user_agent()})
     return session
 
 
