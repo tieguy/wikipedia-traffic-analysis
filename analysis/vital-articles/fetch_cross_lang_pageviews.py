@@ -42,10 +42,11 @@ PROGRESS_EVERY = 200
 MAX_RETRIES = 3
 REQUEST_TIMEOUT = 60
 
-# Determined by coverage_report.py at the 80% viability threshold on the
-# current 5,000-article sample. Excludes 'en' (already fetched title-keyed
-# into monthly_views).
-VIABLE_LANGUAGES = ["es", "fr", "de", "zh", "ru", "it", "ar", "pt", "fa", "ja", "uk"]
+# Languages fetched into the cross-language panel. Excludes 'en' (already
+# fetched title-keyed into monthly_views). 'nl' (76.9%), 'ja' (79.5%) and
+# 'uk' (79.5%) are partial-tier on the current sample but retained for
+# panel continuity / specific analyses; the rest clear the 80% bar.
+VIABLE_LANGUAGES = ["es", "fr", "de", "zh", "ru", "it", "ar", "pt", "fa", "ja", "uk", "nl"]
 
 
 def log(msg: str) -> None:

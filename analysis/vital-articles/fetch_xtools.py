@@ -44,7 +44,7 @@ MAX_RETRIES = 3
 REQUEST_TIMEOUT = 120
 
 # Same viable set as fetch_cross_lang_pageviews.py, plus en for completeness.
-ALL_VIABLE = ["en", "es", "fr", "de", "zh", "ru", "it", "ar", "pt", "fa", "ja", "uk"]
+ALL_VIABLE = ["en", "es", "fr", "de", "zh", "ru", "it", "ar", "pt", "fa", "ja", "uk", "nl"]
 
 
 def log(msg: str) -> None:

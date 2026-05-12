@@ -36,7 +36,7 @@ PROGRESS_EVERY_BATCHES = 25
 MAX_RETRIES = 3
 REQUEST_TIMEOUT = 60
 
-VIABLE_LANGUAGES = ["en", "es", "fr", "de", "zh", "ru", "it", "ar", "pt", "fa", "ja", "uk"]
+VIABLE_LANGUAGES = ["en", "es", "fr", "de", "zh", "ru", "it", "ar", "pt", "fa", "ja", "uk", "nl"]
 
 
 def log(msg: str) -> None:

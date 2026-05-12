@@ -23,7 +23,7 @@ RECENT_LO, RECENT_HI = 202504, 202603
 BASELINE_MONTHS = 48
 RECENT_MONTHS = 12
 
-LANGS = ["en", "es", "fr", "de", "it", "pt", "ja", "ar"]
+LANGS = ["en", "es", "fr", "de", "it", "pt", "ja", "ar", "nl"]
 
 OUTPUT_DIR = Path(__file__).parent / "output"
 CHART_PATH = OUTPUT_DIR / "charts" / "08_topic_by_language_heatmap.png"

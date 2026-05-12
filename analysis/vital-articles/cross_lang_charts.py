@@ -58,6 +58,7 @@ LANGUAGE_COLORS = {
     "fa": "#7f7f7f",
     "ja": "#1a9850",
     "uk": "#66a61e",
+    "nl": "#aa4422",
 }
 
 # Human-readable labels for the legend.
@@ -74,6 +75,7 @@ LANGUAGE_LABELS = {
     "fa": "Persian",
     "ja": "Japanese",
     "uk": "Ukrainian",
+    "nl": "Dutch",
 }
 
 
@@ -400,6 +402,7 @@ def _freshness_median_days(language: str) -> float | None:
 LANGUAGE_LLM_CATEGORY = {
     "en": "direct", "fr": "direct", "de": "direct", "es": "direct",
     "it": "direct", "pt": "direct", "ja": "direct", "uk": "direct",
+    "nl": "direct",
     "zh": "blocked",
     "ru": "restricted", "fa": "restricted",
     "ar": "direct",  # available in most Arabic markets, but note confounds

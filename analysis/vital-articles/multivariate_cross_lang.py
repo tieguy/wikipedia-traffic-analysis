@@ -59,7 +59,7 @@ MIN_BASELINE = 30        # exclude very-noisy low-traffic articles. The dep var
                          # to small baselines (unlike raw pct_change), so this
                          # threshold can be much lower than a pct_change-based
                          # analysis would need.
-ALL_LANGUAGES = ["en", "es", "fr", "de", "zh", "ru", "it", "ar", "pt", "fa", "ja", "uk"]
+ALL_LANGUAGES = ["en", "es", "fr", "de", "zh", "ru", "it", "ar", "pt", "fa", "ja", "uk", "nl"]
 
 # Baseline window boundaries for the relaxed whole-years filter. We accept any
 # subset of 2016..2019 where the article has all 12 months observed. This

@@ -45,7 +45,7 @@ MAX_RETRIES = 3
 REQUEST_TIMEOUT = 60
 
 # Mirrors fetch_cross_lang_pageviews.VIABLE_LANGUAGES plus en.
-VIABLE_LANGUAGES = ["en", "es", "fr", "de", "zh", "ru", "it", "ar", "pt", "fa", "ja", "uk"]
+VIABLE_LANGUAGES = ["en", "es", "fr", "de", "zh", "ru", "it", "ar", "pt", "fa", "ja", "uk", "nl"]
 
 
 def log(msg: str) -> None:
