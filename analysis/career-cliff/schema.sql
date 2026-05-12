@@ -1,4 +1,4 @@
--- history.db schema for the historical pageview decline analysis subproject.
+-- history.db schema for the career-cliff pageview analysis subproject.
 -- See docs/design-plans/2026-04-18-historical-pageview-analysis.md
 
 CREATE TABLE IF NOT EXISTS annual_totals (

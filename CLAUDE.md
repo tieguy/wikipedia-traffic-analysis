@@ -6,7 +6,7 @@ Last verified: 2026-05-12
 
 ## Project Overview
 
-Research on Wikipedia pageview decline 2016–present. Two self-contained subprojects share a common shape (sync Wikimedia API fetchers, SQLite + WAL, per-subproject DB) but answer different questions:
+Research on Wikipedia pageview trends 2016–present, testing the hypothesis that LLMs are substituting for Wikipedia reference lookups. Two self-contained subprojects share a common shape (sync Wikimedia API fetchers, SQLite + WAL, per-subproject DB) but answer different questions:
 
 - `analysis/career-cliff/` — English-only, ~4k career articles, 2016–Q1 2026. Blog-published. Owns `history.db` (gitignored).
 - `analysis/vital-articles/` — Cross-language, 5k Level-5 Vital Articles, 12 wikis, with controls for freshness/quality/topic. Owns `vital.db` (gitignored).
@@ -35,7 +35,7 @@ uv sync --extra dev --extra analysis
 
 ## Career Cliff Pageview Analysis (`analysis/career-cliff/`)
 
-Single-language English pageview decline for ~4,000 Wikipedia career articles, 2016-01 → 2026-03. Reads career list from `analysis/career-cliff/careers_seed.csv` (4,114 rows of `wikidata_id, wikipedia_url`, exported from the parent repo's `careers.db` at split time on 2026-05-12 — this is now the canonical input); writes to its own `analysis/career-cliff/history.db` (gitignored). The subproject's `output/` directory is mostly gitignored except for the publishable `blog_post.md` and `charts/*.png` artifacts. Tests live in `tests/test_historical_*.py` (name retained from when the subproject was called `historical-decline`).
+Single-language English monthly pageviews for ~4,000 Wikipedia career articles, 2016-01 → 2026-03. Reads career list from `analysis/career-cliff/careers_seed.csv` (4,114 rows of `wikidata_id, wikipedia_url`, exported from the parent repo's `careers.db` at split time on 2026-05-12 — this is now the canonical input); writes to its own `analysis/career-cliff/history.db` (gitignored). The subproject's `output/` directory is mostly gitignored except for the publishable `blog_post.md` and `charts/*.png` artifacts. Tests live in `tests/test_historical_*.py` (name retained from when the subproject was called `historical-decline`).
 
 Pipeline (run in order):
 
@@ -55,7 +55,7 @@ Design doc: `docs/design-plans/2026-04-18-historical-pageview-analysis.md`. Impl
 
 ## Vital Articles Cross-Language Analysis (`analysis/vital-articles/`)
 
-Self-contained cross-language pageview-decline analysis using Wikipedia's [Level-5 Vital Articles](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level/5) as a topic-stratified sampling frame. 5,000 articles sampled with stratification across 11 editorial buckets. Broader in scope than career-cliff (which was just careers); intended to test how much of Wikipedia's traffic decline is topic-specific vs wiki-wide.
+Self-contained cross-language pageview-trend analysis using Wikipedia's [Level-5 Vital Articles](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level/5) as a topic-stratified sampling frame. 5,000 articles sampled with stratification across 11 editorial buckets. Broader in scope than career-cliff (which was just careers); intended to test how much of Wikipedia's traffic change is topic-specific vs wiki-wide.
 
 **Hypothesis being tested**: LLMs (especially ChatGPT) are substituting for Wikipedia reference lookups. If true, the decline should be steeper in markets with high LLM penetration and in reference-like content, and weaker in markets where ChatGPT is blocked (zh, fa, ru).
 
