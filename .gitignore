@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Virtual envs / package managers
+.venv/
+venv/
+env/
+
+# Editors
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+
+# Career-cliff subproject — local research artifact
+analysis/career-cliff/history.db
+# Ignore contents of output/ by default (volatile CSVs etc.), but allow blog deliverables through.
+analysis/career-cliff/output/*
+!analysis/career-cliff/output/blog_post.md
+!analysis/career-cliff/output/charts/
+
+# Vital-articles subproject — same pattern as career-cliff.
+analysis/vital-articles/vital.db
+analysis/vital-articles/output/*
+!analysis/vital-articles/output/charts/
+!analysis/vital-articles/output/representative_articles.txt
+!analysis/vital-articles/output/multivariate_regression.txt
+!analysis/vital-articles/output/blog_post.md

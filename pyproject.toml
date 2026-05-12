@@ -1,0 +1,31 @@
+[project]
+name = "wikipedia-traffic-analysis"
+version = "0.1.0"
+description = "Pageview-decline analysis for English Wikipedia and (via Vital Articles) cross-language Wikipedia"
+requires-python = ">=3.13"
+# SECURITY: Pin dependencies to exact versions to prevent supply chain attacks
+# Run `uv lock --upgrade` periodically to update, then test before deploying
+dependencies = [
+    "requests==2.32.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.4",
+    "pytest-cov==6.0.0",
+    "responses==0.25.3",
+]
+# Charting + regression: matplotlib for PNGs, statsmodels for LOESS in
+# career-cliff/blog_charts.py. multivariate_cross_lang.py uses numpy +
+# scipy directly (statsmodels' formula API is incompatible with the
+# installed scipy), but statsmodels is still required for LOESS.
+analysis = [
+    "matplotlib==3.9.2",
+    "statsmodels==0.14.4",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
