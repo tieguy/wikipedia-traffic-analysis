@@ -252,8 +252,16 @@ def _decline_rows_for(language: str) -> list[dict]:
     return decline_rows
 
 
-def load_frame(language: str) -> pd.DataFrame:
-    """Assemble per-article dataframe for one language."""
+def load_frame(language: str, freshness_source: str = "substantive") -> pd.DataFrame:
+    """Assemble per-article dataframe for one language.
+
+    freshness_source:
+      'substantive' (default) — timestamp of most recent non-bot, non-minor,
+                                non-reverted edit from last_substantive_edit
+                                view (requires fetch_revisions.py to have run).
+      'any_edit'              — timestamp of most recent revision of any kind
+                                from article_freshness (the original v1 source).
+    """
     drows = _decline_rows_for(language)
     if not drows:
         return pd.DataFrame()
@@ -262,11 +270,20 @@ def load_frame(language: str) -> pd.DataFrame:
     d["log_ratio"] = np.log10((d["recent_per_month"] + 1) / (d["baseline_per_month"] + 1))
 
     with vital_db.get_connection() as conn:
-        fresh = pd.read_sql_query(
-            "SELECT qid, rev_timestamp FROM article_freshness "
-            "WHERE language = ? AND status = 'ok'",
-            conn, params=(language,),
-        )
+        if freshness_source == "substantive":
+            fresh = pd.read_sql_query(
+                "SELECT qid, timestamp AS rev_timestamp "
+                "FROM last_substantive_edit WHERE language = ?",
+                conn, params=(language,),
+            )
+        elif freshness_source == "any_edit":
+            fresh = pd.read_sql_query(
+                "SELECT qid, rev_timestamp FROM article_freshness "
+                "WHERE language = ? AND status = 'ok'",
+                conn, params=(language,),
+            )
+        else:
+            raise ValueError(f"unknown freshness_source: {freshness_source}")
         quality = pd.read_sql_query(
             "SELECT qid, score FROM article_quality_score "
             "WHERE language = ? AND status = 'ok'",
@@ -340,7 +357,7 @@ def build_design(
     return np.column_stack(cols), names
 
 
-def run_per_language(languages: list[str]) -> dict[str, dict]:
+def run_per_language(languages: list[str], freshness_source: str = "substantive") -> dict[str, dict]:
     """Return {language: {n, r2_topic, r2_features, r2_full, coefs, ...}}.
 
     Three nested models per language:
@@ -355,7 +372,7 @@ def run_per_language(languages: list[str]) -> dict[str, dict]:
     """
     results: dict[str, dict] = {}
     for lang in languages:
-        df = load_frame(lang)
+        df = load_frame(lang, freshness_source=freshness_source)
         if df.empty or len(df) < 100:
             results[lang] = {"n": len(df), "skipped": "too few rows"}
             continue
@@ -391,9 +408,9 @@ def run_per_language(languages: list[str]) -> dict[str, dict]:
     return results
 
 
-def run_pooled(languages: list[str]) -> dict:
+def run_pooled(languages: list[str], freshness_source: str = "substantive") -> dict:
     """Stack all languages into one regression with language fixed effects."""
-    frames = [load_frame(lang) for lang in languages]
+    frames = [load_frame(lang, freshness_source=freshness_source) for lang in languages]
     frames = [f for f in frames if not f.empty]
     if not frames:
         return {}
@@ -520,17 +537,24 @@ def main() -> int:
     parser.add_argument("--languages", help="Comma-separated subset (default: all 12)")
     parser.add_argument("--only-pooled", action="store_true")
     parser.add_argument("--only-per-language", action="store_true")
+    parser.add_argument("--freshness-source", choices=("substantive", "any_edit"),
+                        default="substantive",
+                        help="Which freshness definition to use for log_days_since_edit. "
+                             "Default: substantive (excludes bots/minor/reverts). "
+                             "Use any_edit to reproduce the pre-fetch_revisions run.")
     args = parser.parse_args()
 
     languages = args.languages.split(",") if args.languages else ALL_LANGUAGES
 
+    print(f"# freshness_source = {args.freshness_source}\n")
+
     if not args.only_pooled:
-        results = run_per_language(languages)
+        results = run_per_language(languages, freshness_source=args.freshness_source)
         print_per_language(results)
         print_r2_decomposition(results)
 
     if not args.only_per_language:
-        res = run_pooled(languages)
+        res = run_pooled(languages, freshness_source=args.freshness_source)
         print_pooled(res)
     return 0
 

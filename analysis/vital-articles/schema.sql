@@ -197,6 +197,64 @@ CREATE TABLE IF NOT EXISTS article_quality (
     error             TEXT
 );
 
+-- Per-revision metadata for the latest N revisions of each (qid, language).
+-- Used to derive "last substantive edit" (excluding bots, minor edits,
+-- reverts) which is a better staleness proxy than the single most-recent
+-- revision timestamp stored in article_freshness. article_freshness stays
+-- as-is for any-edit comparisons; this table is the substantive-edit source.
+CREATE TABLE IF NOT EXISTS article_revisions (
+    qid        TEXT NOT NULL,
+    language   TEXT NOT NULL,
+    rev_id     INTEGER NOT NULL,
+    parent_id  INTEGER,
+    timestamp  TEXT NOT NULL,
+    user       TEXT,
+    is_anon    INTEGER NOT NULL DEFAULT 0,  -- MW `anon` flag
+    is_bot     INTEGER NOT NULL DEFAULT 0,  -- MW `bot` flag (on revision)
+    is_minor   INTEGER NOT NULL DEFAULT 0,  -- MW `minor` flag
+    size       INTEGER,                      -- byte size of this revision
+    tags       TEXT,                         -- space-separated MW change tags
+    comment    TEXT,
+    PRIMARY KEY (qid, language, rev_id)
+);
+
+CREATE TABLE IF NOT EXISTS article_revisions_fetch_log (
+    qid        TEXT NOT NULL,
+    language   TEXT NOT NULL,
+    fetched_at TEXT,
+    status     TEXT NOT NULL CHECK(status IN ('ok', 'missing', 'error')),
+    error      TEXT,
+    PRIMARY KEY (qid, language)
+);
+
+CREATE INDEX IF NOT EXISTS idx_article_revisions_qid_lang ON article_revisions(qid, language);
+CREATE INDEX IF NOT EXISTS idx_article_revisions_timestamp ON article_revisions(timestamp);
+
+-- Per (qid, language), the timestamp of the most recent *substantive* edit
+-- among the last 50 fetched revisions. A revision counts as substantive if:
+--   - not marked minor
+--   - username does not match a bot pattern (case-insensitive "bot" substring;
+--     MW's own `is_bot` flag on historical revisions is unreliable — see
+--     fetch_revisions.py validation)
+--   - none of: mw-reverted, mw-undo, mw-rollback, mw-manual-revert,
+--     RedWarn, Ultraviolet tags (the last two are anti-vandalism tools)
+-- Articles with zero substantive edits in their latest 50 revisions will be
+-- absent from this view (use a LEFT JOIN + fallback to article_freshness).
+CREATE VIEW IF NOT EXISTS last_substantive_edit AS
+SELECT qid, language, MAX(timestamp) AS timestamp, COUNT(*) AS substantive_count
+FROM article_revisions
+WHERE is_minor = 0
+  AND (user IS NULL OR LOWER(user) NOT LIKE '%bot%')
+  AND (tags IS NULL OR (
+       tags NOT LIKE '%mw-reverted%'
+       AND tags NOT LIKE '%mw-undo%'
+       AND tags NOT LIKE '%mw-rollback%'
+       AND tags NOT LIKE '%mw-manual-revert%'
+       AND tags NOT LIKE '%RedWarn%'
+       AND tags NOT LIKE '%Ultraviolet%'
+  ))
+GROUP BY qid, language;
+
 CREATE INDEX IF NOT EXISTS idx_article_topics_topic ON article_topics(topic);
 CREATE INDEX IF NOT EXISTS idx_monthly_views_year_month ON monthly_views(year, month);
 CREATE INDEX IF NOT EXISTS idx_samples_topic ON samples(primary_topic);

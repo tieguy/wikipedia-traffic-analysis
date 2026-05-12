@@ -526,17 +526,30 @@ def chart_trajectories_pegged(
     anchor_ym: tuple[int, int] = (2020, 1),
     path: Path = OUTPUT_DIR / "07_cross_lang_trajectories_jan2020.png",
     exclude: tuple[str, ...] = ("uk",),
+    xlim_start_ym: tuple[int, int] | None = None,
 ) -> None:
     """LOESS trajectories, one line per language, all normalized so each
     language's value at `anchor_ym` = 100. This peels away the huge absolute
     differences between wikis (en is 10× de is 10× fa) and shows only
     relative trajectory — "how much of each wiki's traffic is left vs where
     it was in Jan 2020."
+
+    If `xlim_start_ym` is set, the x-axis is cropped to start at that month
+    (and the baseline-window shading is suppressed since it falls out of view).
+    LOESS smoothing still uses the full series for stability at the left edge.
     """
     anchor_x = _ym_to_float(*anchor_ym)
+    xlim_start_x = _ym_to_float(*xlim_start_ym) if xlim_start_ym else None
 
     fig, ax = plt.subplots(figsize=(10, 5.5))
-    _shade_comparison_windows(ax, label=True)
+    if xlim_start_x is None:
+        _shade_comparison_windows(ax, label=True)
+    else:
+        # Still show the recent-window band (it's post-2025, always in view).
+        r_lo = _ym_to_float(*RECENT_START)
+        r_hi = _ym_to_float(RECENT_END[0], RECENT_END[1] + 1)
+        ax.axvspan(r_lo, r_hi, color=RECENT_BAND_COLOR, alpha=BAND_ALPHA,
+                   label="Recent window")
 
     for lang in languages:
         if lang in exclude:
@@ -579,23 +592,30 @@ def chart_trajectories_pegged(
 
     covid_x = _ym_to_float(*COVID_PEAK_YM)
     chatgpt_x = _ym_to_float(*CHATGPT_LAUNCH_YM)
-    ax.axvline(covid_x, color="#555555", linestyle=":", linewidth=1.0, alpha=0.5)
+    if xlim_start_x is None or covid_x >= xlim_start_x:
+        ax.axvline(covid_x, color="#555555", linestyle=":", linewidth=1.0, alpha=0.5)
     ax.axvline(chatgpt_x, color=RECENT_BAND_COLOR, linestyle="--", linewidth=1.0, alpha=0.6)
     ymin, ymax = ax.get_ylim()
-    ax.text(covid_x + 0.05, ymax - (ymax - ymin) * 0.03, "COVID",
-            fontsize=8, color="#555555", va="top")
+    if xlim_start_x is None or covid_x >= xlim_start_x:
+        ax.text(covid_x + 0.05, ymax - (ymax - ymin) * 0.03, "COVID",
+                fontsize=8, color="#555555", va="top")
     ax.text(chatgpt_x + 0.05, ymax - (ymax - ymin) * 0.03, "ChatGPT",
             fontsize=8, color=RECENT_BAND_COLOR, va="top")
     ax.text(anchor_x + 0.05, 102, f"Jan {anchor_ym[0]} = 100",
             fontsize=8, color="#222222", va="bottom")
+
+    if xlim_start_x is not None:
+        # Cap at a small margin beyond last data point for aesthetics.
+        ax.set_xlim(xlim_start_x, ax.get_xlim()[1])
 
     ax.set_xlabel("Year")
     ax.set_ylabel(f"Monthly pageviews (indexed: {anchor_ym[0]}-{anchor_ym[1]:02d} = 100)")
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:.0f}"))
     ax.legend(loc="lower left", fontsize=8, frameon=False, ncol=2)
 
+    anchor_label = f"{anchor_ym[0]}-{anchor_ym[1]:02d}"
     fig.suptitle(
-        "Cross-language pageview trajectories (pegged to pre-COVID baseline)",
+        f"Cross-language pageview trajectories (pegged to {anchor_label})",
         fontsize=13, fontweight="bold", y=0.995,
     )
     ax.set_title(
@@ -640,6 +660,17 @@ def main() -> int:
     chart_freshness_vs_decline(summaries)
     chart_decline_by_availability(summaries)
     chart_trajectories_pegged(all_languages)
+    # Post #2 variant: Jan 2021 anchor (post-COVID-spike, cleaner baseline),
+    # non-embargo languages only (excludes uk/ru/zh/fa — see blog_post_2.md).
+    # X-axis cropped to start at the anchor: no value in showing pre-anchor
+    # history for a chart about "what's happened since this point."
+    chart_trajectories_pegged(
+        all_languages,
+        anchor_ym=(2021, 1),
+        path=OUTPUT_DIR / "09_cross_lang_trajectories_jan2021_nonembargo.png",
+        exclude=("uk", "ru", "zh", "fa"),
+        xlim_start_ym=(2021, 1),
+    )
     return 0
 
 
