@@ -5,14 +5,12 @@ Code and data pipelines used to generate two posts on Wikipedia pageview trends,
 - [Career articles on Wikipedia: some scary numbers](https://lu.is/2026/04/wikipedia-career-cliff/) — `analysis/career-cliff/`
 - [Wikipedia decline, by topic](https://lu.is/2026/04/wikipedia-decline-by-topic/) — `analysis/vital-articles/`
 
-Companion to Monperrus's [wikipedia-decline-llm](https://github.com/monperrus/wikipedia-decline-llm). The hypothesis under test in both subprojects: LLMs (especially ChatGPT) are substituting for Wikipedia reference lookups, so per-market and per-topic pageview trends should differ in ways that line up with LLM availability.
-
 | Subproject | What it does | Status |
 | --- | --- | --- |
-| `analysis/career-cliff/` | 2016 → Q1 2026 monthly pageviews for ~4,000 English Wikipedia articles about careers. | Complete |
+| `analysis/career-cliff/` | 2016 → Q1 2026 monthly pageviews for ~4,000 English Wikipedia articles about careers. | Complete? |
 | `analysis/vital-articles/` | Cross-language pageview trends across 12 wikis for a 5,000-article stratified sample of Wikipedia's [Level-5 Vital Articles](https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level/5), with controls for freshness, quality, and topic. | Active |
 
-Split out from [wikipedia-career-images](https://github.com/tieguy/career-images) on 2026-05-12; the Flask app and Openverse review tool stayed in that repo.
+Both should be reusable for others to reuse or expand, such as by adding extra languages or by figuring out a different data set besides the Level-5 Vital Articles, which are very American-centric.
 
 ## Setup
 
